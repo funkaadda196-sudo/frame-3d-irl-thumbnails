@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="darkroom">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRAME 3D — Spatial Gallery of IRL Thumbnails</title>
+  <meta
+    name="description"
+    content="An interactive 3D exhibition gallery showcasing cinematic IRL creator thumbnails with orbital navigation, four spatial layouts, lighting moods, and custom frame uploads."
+  />
+  <meta property="og:title" content="FRAME 3D — Spatial Gallery of IRL Thumbnails" />
+  <meta
+    property="og:description"
+    content="Explore iconic IRL photography inside a physical 3D lightbox gallery built with Three.js. Orbit, inspect camera notes, toggle hook overlays, and upload your own thumbnails."
+  />
+  <meta property="og:type" content="website" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e0d0c'/%3E%3Crect x='14' y='20' width='36' height='24' rx='3' fill='none' stroke='%23d3b282' stroke-width='4'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Fullscreen 3D WebGL Canvas -->
+  <div id="scene-container" class="scene-container" aria-label="Interactive 3D IRL thumbnail gallery canvas"></div>
+
+  <!-- Soft radial vignette for editorial optical depth -->
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay" aria-live="polite">
+    <div class="loading-inner">
+      <div class="loading-wordmark">FRAME <span>3D</span></div>
+      <div class="loading-track">
+        <div id="loading-bar" class="loading-bar"></div>
+      </div>
+      <div id="loading-status" class="loading-status">Mounting lightboxes…</div>
+    </div>
+  </div>
+
+  <!-- Minimal Top Header -->
+  <header class="hud-header" id="hud-header">
+    <div class="brand">
+      <h1 class="brand-title">FRAME <span class="brand-index">3D</span></h1>
+      <p class="brand-subtitle">Spatial Archive of IRL Thumbnails</p>
+    </div>
+
+    <div class="hud-actions">
+      <!-- Lighting Theme Switcher -->
+      <div class="segmented-control theme-switcher" role="group" aria-label="Gallery lighting mood">
+        <button type="button" class="seg-btn is-active" data-theme-btn="darkroom" id="theme-darkroom" title="Darkroom studio lighting">Darkroom</button>
+        <button type="button" class="seg-btn" data-theme-btn="atrium" id="theme-atrium" title="Atrium daylight lighting">Atrium</button>
+        <button type="button" class="seg-btn" data-theme-btn="dusk" id="theme-dusk" title="Dusk twilight lighting">Dusk</button>
+      </div>
+
+      <!-- Auto-Orbit Toggle -->
+      <button
+        type="button"
+        id="orbit-toggle"
+        class="icon-btn is-active"
+        aria-label="Toggle automatic slow orbit"
+        aria-pressed="true"
+        title="Auto-orbit (Space)"
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M20.4 15a9 9 0 1 1-1.9-8.8" />
+          <polyline points="20 3 20.5 7 16.5 6.8" />
+        </svg>
+      </button>
+
+      <!-- Hook Overlay Toggle -->
+      <button
+        type="button"
+        id="overlay-toggle"
+        class="icon-btn"
+        aria-label="Toggle thumbnail title hook overlays"
+        aria-pressed="false"
+        title="Toggle title hooks (H)"
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7V5h16v2" />
+          <path d="M9 20h6" />
+          <path d="M12 5v15" />
+        </svg>
+      </button>
+
+      <!-- Add Custom Frame -->
+      <button type="button" id="add-frame-btn" class="primary-btn" title="Upload your own IRL thumbnail into the 3D gallery">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        <span>Add Frame</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Cursor Hover Tooltip -->
+  <div id="hover-tooltip" class="hover-tooltip" aria-hidden="true">
+    <span id="tooltip-index" class="tooltip-index">01</span>
+    <div class="tooltip-copy">
+      <strong id="tooltip-title">After Last Train in Shinjuku</strong>
+      <span id="tooltip-meta">Shinjuku, Tokyo · 1.4M</span>
+    </div>
+  </div>
+
+  <!-- Bottom Floating Control Dock -->
+  <nav class="hud-dock" id="hud-dock" aria-label="Gallery filters and 3D layout controls">
+    <div class="dock-scroll">
+      <div class="dock-group" id="category-group" role="tablist" aria-label="Filter thumbnails by category"></div>
+      <span class="dock-divider" aria-hidden="true"></span>
+      <div class="dock-group" id="layout-group" role="group" aria-label="Switch 3D spatial layout"></div>
+    </div>
+  </nav>
+
+  <!-- Subtle Gesture Hint -->
+  <p id="gesture-hint" class="gesture-hint" aria-hidden="true">
+    Drag &middot; Scroll &middot; Click
+  </p>
+
+  <!-- Focus Inspector Panel (Appears on frame selection) -->
+  <aside id="inspector" class="inspector" aria-hidden="true" aria-label="Selected thumbnail details">
+    <div class="inspector-header">
+      <div class="inspector-eyebrow">
+        <span id="insp-index" class="mono">01 / 06</span>
+        <span class="dot">&middot;</span>
+        <span id="insp-category">Street</span>
+      </div>
+      <button type="button" id="insp-close" class="icon-btn icon-btn-sm" aria-label="Close inspector (Esc)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="inspector-body">
+      <h2 id="insp-title" class="inspector-title">After Last Train in Shinjuku</h2>
+      <p id="insp-location" class="inspector-location">Shinjuku, Tokyo</p>
+      <p id="insp-description" class="inspector-description"></p>
+
+      <dl class="inspector-metrics">
+        <div>
+          <dt>Creator</dt>
+          <dd id="insp-creator">@ren.wanders</dd>
+        </div>
+        <div>
+          <dt>Views</dt>
+          <dd id="insp-views" class="mono">1.4M</dd>
+        </div>
+        <div>
+          <dt>Est. CTR</dt>
+          <dd id="insp-ctr" class="mono">11.2%</dd>
+        </div>
+        <div>
+          <dt>Duration</dt>
+          <dd id="insp-duration" class="mono">18:42</dd>
+        </div>
+      </dl>
+
+      <div class="inspector-spec">
+        <span class="spec-label">Camera &amp; Grade</span>
+        <p id="insp-camera" class="spec-line mono"></p>
+        <p id="insp-exposure" class="spec-line mono muted"></p>
+        <p id="insp-grade" class="spec-note"></p>
+      </div>
+    </div>
+
+    <div class="inspector-footer">
+      <div class="insp-nav">
+        <button type="button" id="insp-prev" class="icon-btn" aria-label="Previous thumbnail (Left Arrow)" title="Previous (←)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18 9 12l6-6" />
+          </svg>
+        </button>
+        <button type="button" id="insp-next" class="icon-btn" aria-label="Next thumbnail (Right Arrow)" title="Next (→)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+      <div class="insp-actions">
+        <button type="button" id="insp-hook-btn" class="ghost-btn">Show Hook</button>
+        <a id="insp-download" class="primary-btn" download href="#">Save Frame</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Upload Custom IRL Thumbnail Modal -->
+  <div id="upload-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="upload-modal-title" class="modal-title">Mount a Custom Frame</h2>
+          <p class="modal-subtitle">Add your own IRL thumbnail directly into the 3D gallery. Processed locally in your browser.</p>
+        </div>
+        <button type="button" id="upload-close" class="icon-btn icon-btn-sm" aria-label="Close upload dialog">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="upload-form" class="upload-form">
+        <label id="dropzone" class="dropzone" for="file-input">
+          <input type="file" id="file-input" accept="image/*" hidden />
+          <div id="dropzone-empty" class="dropzone-empty">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <circle cx="8.5" cy="9.5" r="1.5" />
+              <path d="m21 15-5-5L5 20" />
+            </svg>
+            <strong>Drop a 16:9 image here or click to browse</strong>
+            <span>JPG, PNG, or WebP &middot; Mounted inside a beveled 3D lightbox</span>
+          </div>
+          <img id="dropzone-preview" class="dropzone-preview" alt="Selected thumbnail preview" hidden />
+        </label>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Frame Title</span>
+            <input type="text" id="input-title" placeholder="e.g. Late Night Train Through Osaka" maxlength="56" required />
+          </label>
+          <label class="field">
+            <span>Hook Overlay Text</span>
+            <input type="text" id="input-hook" placeholder="e.g. LAST TRAIN" maxlength="22" />
+          </label>
+          <label class="field">
+            <span>Location</span>
+            <input type="text" id="input-location" placeholder="e.g. Osaka, Japan" maxlength="40" />
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="input-category">
+              <option value="Street">Street</option>
+              <option value="Peaks">Peaks</option>
+              <option value="Food">Food</option>
+              <option value="Adventure">Adventure</option>
+              <option value="Craft">Craft</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Creator Handle</span>
+          <input type="text" id="input-creator" placeholder="@you" maxlength="32" />
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" id="upload-cancel" class="ghost-btn">Cancel</button>
+          <button type="submit" id="upload-submit" class="primary-btn" disabled>Mount in 3D</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Non-WebGL Fallback -->
+  <noscript>
+    <div class="noscript-fallback">
+      JavaScript is required to render the interactive 3D IRL thumbnail gallery.
+    </div>
+  </noscript>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
