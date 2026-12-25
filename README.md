@@ -1,4 +1,4 @@
-# FRAME 3D — Spatial Gallery of IRL Thumbnails
+# DOTNOT THUMBNAIL PORTFOLIO
 
 A zero-build, deploy-ready interactive 3D photography gallery built with **Three.js**, **HTML5**, **Vanilla CSS**, and **ES Modules**.
 

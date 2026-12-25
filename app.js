@@ -2,7 +2,7 @@ import * as THREE from './vendor/three.module.min.js';
 import { IRL_THUMBNAILS, CATEGORIES, LAYOUTS, THEMES } from './data/thumbnails.js';
 
 /* =========================================================================
-   FRAME 3D — Spatial Gallery Engine
+   DOTNOT THUMBNAIL PORTFOLIO — 3D Gallery Engine
    Self-contained Three.js WebGL exhibition of IRL thumbnails
    ========================================================================= */
 
@@ -774,7 +774,7 @@ function selectFrame(id) {
   inspTitle.textContent = it.title;
   inspLocation.textContent = it.coords ? `${it.location} · ${it.coords}` : it.location || 'Custom Upload';
   inspDescription.textContent =
-    it.description || 'Custom IRL thumbnail mounted locally into the FRAME 3D gallery.';
+    it.description || 'Custom IRL thumbnail mounted locally into the DOTNOT THUMBNAIL PORTFOLIO.';
   inspCreator.textContent = it.creator || '@you';
   inspViews.textContent = it.views || '—';
   inspCtr.textContent = it.ctr || '—';
