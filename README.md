@@ -7,7 +7,7 @@ A zero-build, deploy-ready interactive 3D photography gallery built with **Three
 - **4 Spatial Layouts**: Smooth spring-animated transitions between `Ring`, `Arc`, `Helix`, and `Corridor`.
 - **3 Lighting Moods**: `Darkroom`, `Atrium` (daylight), and `Dusk` twilight.
 - **Creator Inspector & Hook Overlay**: Click any frame to fly straight to it, view camera/exposure/grade notes, save the frame, or press `H` to toggle YouTube/IRL title-hook overlays.
-- **Upload Your Own Frame**: Click **Add Frame** to drop any 16:9 image locally into the 3D gallery with auto-sampled ambient halo lighting (no backend required).
+- **Owner-Curated Gallery**: Visitors browse read-only; only the repository owner can add or edit thumbnails via `./assets/` and [`data/thumbnails.js`](./data/thumbnails.js).
 - **Keyboard & Touch Ready**: Drag to orbit, scroll/pinch to zoom, `←` / `→` to step through frames, `Space` to toggle auto-orbit, `H` for hook overlays, `Esc` to close focus mode.
 
 ## Deploy Anywhere (Zero Build Step)

@@ -86,19 +86,6 @@ const inspGrade = document.getElementById('insp-grade');
 const inspDownload = document.getElementById('insp-download');
 const inspHookBtn = document.getElementById('insp-hook-btn');
 
-// Upload modal refs
-const uploadModal = document.getElementById('upload-modal');
-const addFrameBtn = document.getElementById('add-frame-btn');
-const uploadClose = document.getElementById('upload-close');
-const uploadCancel = document.getElementById('upload-cancel');
-const uploadForm = document.getElementById('upload-form');
-const dropzone = document.getElementById('dropzone');
-const fileInput = document.getElementById('file-input');
-const dropzoneEmpty = document.getElementById('dropzone-empty');
-const dropzonePreview = document.getElementById('dropzone-preview');
-const uploadSubmit = document.getElementById('upload-submit');
-
-let pendingUploadDataUrl = null;
 let toastTimer = null;
 
 // --- Three.js Scene Setup ---
@@ -867,146 +854,6 @@ function showToast(msg) {
   toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2000);
 }
 
-// --- Custom Upload Modal Logic ---
-function extractDominantColor(dataUrl) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement('canvas');
-      c.width = 24;
-      c.height = 24;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0, 24, 24);
-      const d = ctx.getImageData(0, 0, 24, 24).data;
-      let r = 0;
-      let g = 0;
-      let b = 0;
-      let count = 0;
-      for (let i = 0; i < d.length; i += 4) {
-        r += d[i];
-        g += d[i + 1];
-        b += d[i + 2];
-        count++;
-      }
-      r = Math.round(r / count);
-      g = Math.round(g / count);
-      b = Math.round(b / count);
-      resolve(`rgb(${r}, ${g}, ${b})`);
-    };
-    img.onerror = () => resolve('#d3b282');
-    img.src = dataUrl;
-  });
-}
-
-function openUploadModal() {
-  uploadModal.classList.add('is-open');
-  uploadModal.setAttribute('aria-hidden', 'false');
-}
-
-function closeUploadModal() {
-  uploadModal.classList.remove('is-open');
-  uploadModal.setAttribute('aria-hidden', 'true');
-}
-
-function handleSelectedFile(file) {
-  if (!file || !file.type.startsWith('image/')) {
-    showToast('Please choose an image file');
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    pendingUploadDataUrl = ev.target.result;
-    dropzonePreview.src = pendingUploadDataUrl;
-    dropzonePreview.hidden = false;
-    dropzoneEmpty.style.display = 'none';
-    uploadSubmit.disabled = false;
-    const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
-    const titleInput = document.getElementById('input-title');
-    if (!titleInput.value.trim()) {
-      titleInput.value = baseName.replace(/\b\w/g, (m) => m.toUpperCase()).slice(0, 48);
-    }
-  };
-  reader.readAsDataURL(file);
-}
-
-addFrameBtn.addEventListener('click', openUploadModal);
-uploadClose.addEventListener('click', closeUploadModal);
-uploadCancel.addEventListener('click', closeUploadModal);
-uploadModal.addEventListener('click', (e) => {
-  if (e.target === uploadModal) closeUploadModal();
-});
-
-fileInput.addEventListener('change', (e) => handleSelectedFile(e.target.files[0]));
-['dragenter', 'dragover'].forEach((evt) =>
-  dropzone.addEventListener(evt, (e) => {
-    e.preventDefault();
-    dropzone.classList.add('is-dragover');
-  })
-);
-['dragleave', 'drop'].forEach((evt) =>
-  dropzone.addEventListener(evt, (e) => {
-    e.preventDefault();
-    dropzone.classList.remove('is-dragover');
-  })
-);
-dropzone.addEventListener('drop', (e) => {
-  handleSelectedFile(e.dataTransfer.files[0]);
-});
-
-uploadForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  if (!pendingUploadDataUrl) return;
-
-  const title = document.getElementById('input-title').value.trim() || 'Untitled Frame';
-  const hook = document.getElementById('input-hook').value.trim() || title.slice(0, 16);
-  const location = document.getElementById('input-location').value.trim() || 'On Location';
-  const category = document.getElementById('input-category').value;
-  const creator = document.getElementById('input-creator').value.trim() || '@you';
-
-  const glowColor = await extractDominantColor(pendingUploadDataUrl);
-  const idx = String(frameNodes.length + 1).padStart(2, '0');
-  const newItem = {
-    id: `custom-${Date.now()}`,
-    index: idx,
-    title,
-    overlayHook: hook.toUpperCase(),
-    category,
-    location,
-    coords: 'Local Mount',
-    creator,
-    duration: 'NEW',
-    views: 'Draft',
-    ctr: 'Live',
-    camera: 'User Upload',
-    exposure: '16:9 Lightbox Frame',
-    gradeNote: `Ambient halo auto-sampled from your image (${glowColor}).`,
-    description:
-      'Mounted directly into the 3D gallery inside your browser. Zero upload leaves your device.',
-    image: pendingUploadDataUrl,
-    glowColor,
-  };
-
-  const tex = await loadImageTexture(pendingUploadDataUrl);
-  state.items.push(newItem);
-  const node = createFrameNode(newItem, tex);
-  node.root.scale.setScalar(0.01);
-  state.activeCategory = 'All';
-  computeLayoutTargets();
-  renderControls();
-
-  // Reset form
-  uploadForm.reset();
-  pendingUploadDataUrl = null;
-  dropzonePreview.hidden = true;
-  dropzoneEmpty.style.display = '';
-  uploadSubmit.disabled = true;
-  closeUploadModal();
-
-  // Glide straight to the newly mounted 3D lightbox!
-  setTimeout(() => selectFrame(newItem.id), 140);
-  showToast(`Mounted frame ${idx} in 3D`);
-});
-
 // --- Pointer & Touch Events ---
 function updatePointerNDC(clientX, clientY) {
   pointerClient.x = clientX;
@@ -1116,10 +963,6 @@ container.addEventListener(
 
 // Keyboard navigation
 window.addEventListener('keydown', (e) => {
-  if (uploadModal.classList.contains('is-open')) {
-    if (e.key === 'Escape') closeUploadModal();
-    return;
-  }
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
 
   if (e.key === 'Escape' && state.selectedId) {

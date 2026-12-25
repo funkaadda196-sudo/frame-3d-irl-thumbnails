@@ -6,12 +6,12 @@
   <title>DOTNOT THUMBNAIL PORTFOLIO</title>
   <meta
     name="description"
-    content="DOTNOT THUMBNAIL PORTFOLIO — an interactive 3D exhibition showcasing cinematic IRL creator thumbnails with orbital navigation, four spatial layouts, lighting moods, and custom frame uploads."
+    content="DOTNOT THUMBNAIL PORTFOLIO — an interactive 3D exhibition showcasing cinematic IRL creator thumbnails with orbital navigation, four spatial layouts, and lighting moods."
   />
   <meta property="og:title" content="DOTNOT THUMBNAIL PORTFOLIO" />
   <meta
     property="og:description"
-    content="Explore the DOTNOT THUMBNAIL PORTFOLIO inside a physical 3D lightbox gallery built with Three.js. Orbit, inspect camera notes, toggle hook overlays, and upload your own thumbnails."
+    content="Explore the DOTNOT THUMBNAIL PORTFOLIO inside a physical 3D lightbox gallery built with Three.js. Orbit, inspect camera notes, and toggle hook overlays."
   />
   <meta property="og:type" content="website" />
   <link
@@ -91,14 +91,6 @@
           <path d="M9 20h6" />
           <path d="M12 5v15" />
         </svg>
-      </button>
-
-      <!-- Add Custom Frame -->
-      <button type="button" id="add-frame-btn" class="primary-btn" title="Upload your own IRL thumbnail into the 3D gallery">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-        <span>Add Frame</span>
       </button>
     </div>
   </header>
@@ -192,74 +184,6 @@
       </div>
     </div>
   </aside>
-
-  <!-- Upload Custom IRL Thumbnail Modal -->
-  <div id="upload-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title">
-    <div class="modal-panel">
-      <div class="modal-header">
-        <div>
-          <h2 id="upload-modal-title" class="modal-title">Mount a Custom Frame</h2>
-          <p class="modal-subtitle">Add your own IRL thumbnail directly into the 3D gallery. Processed locally in your browser.</p>
-        </div>
-        <button type="button" id="upload-close" class="icon-btn icon-btn-sm" aria-label="Close upload dialog">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <form id="upload-form" class="upload-form">
-        <label id="dropzone" class="dropzone" for="file-input">
-          <input type="file" id="file-input" accept="image/*" hidden />
-          <div id="dropzone-empty" class="dropzone-empty">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="16" rx="2" />
-              <circle cx="8.5" cy="9.5" r="1.5" />
-              <path d="m21 15-5-5L5 20" />
-            </svg>
-            <strong>Drop a 16:9 image here or click to browse</strong>
-            <span>JPG, PNG, or WebP &middot; Mounted inside a beveled 3D lightbox</span>
-          </div>
-          <img id="dropzone-preview" class="dropzone-preview" alt="Selected thumbnail preview" hidden />
-        </label>
-
-        <div class="form-grid">
-          <label class="field">
-            <span>Frame Title</span>
-            <input type="text" id="input-title" placeholder="e.g. Late Night Train Through Osaka" maxlength="56" required />
-          </label>
-          <label class="field">
-            <span>Hook Overlay Text</span>
-            <input type="text" id="input-hook" placeholder="e.g. LAST TRAIN" maxlength="22" />
-          </label>
-          <label class="field">
-            <span>Location</span>
-            <input type="text" id="input-location" placeholder="e.g. Osaka, Japan" maxlength="40" />
-          </label>
-          <label class="field">
-            <span>Category</span>
-            <select id="input-category">
-              <option value="Street">Street</option>
-              <option value="Peaks">Peaks</option>
-              <option value="Food">Food</option>
-              <option value="Adventure">Adventure</option>
-              <option value="Craft">Craft</option>
-            </select>
-          </label>
-        </div>
-
-        <label class="field">
-          <span>Creator Handle</span>
-          <input type="text" id="input-creator" placeholder="@you" maxlength="32" />
-        </label>
-
-        <div class="modal-footer">
-          <button type="button" id="upload-cancel" class="ghost-btn">Cancel</button>
-          <button type="submit" id="upload-submit" class="primary-btn" disabled>Mount in 3D</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
   <!-- Toast feedback -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
